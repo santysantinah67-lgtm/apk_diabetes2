@@ -1,98 +1,193 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
-
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import { Entypo, FontAwesome5, MaterialIcons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
+import { useRouter } from "expo-router";
+import React, { useState } from "react";
+import {
+  Alert,
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  const router = useRouter();
+  const [nama, setNama] = useState("");
+  const [usia, setUsia] = useState("");
+  const [gender, setGender] = useState("Laki-laki");
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+  const submit = () => {
+    if (!nama || !usia) return Alert.alert("⚠️ Lengkapi Data", "Isi nama dan usia dulu ya!");
+    if (isNaN(Number(usia)) || Number(usia) <= 0)
+      return Alert.alert("⚠️ Usia tidak valid", "Usia harus angka positif");
+    router.push({ pathname: "/diabetes", params: { nama, usia, gender } });
+  };
+
+  return (
+    <LinearGradient colors={["#f0f6ff", "#eaf3ff", "#dcefff"]} style={{ flex: 1 }}>
+      <ScrollView contentContainerStyle={s.container}>
+        <Image
+          source={{ uri: "https://cdn-icons-png.flaticon.com/512/2966/2966482.png" }}
+          style={s.logo}
+        />
+        <Text style={s.title}>Aplikasi Kesehatan Diabetes</Text>
+        <Text style={s.desc}>
+          Deteksi dini risiko diabetes menggunakan metode Certainty Factor 💙
+        </Text>
+
+        {/* Grid Navigasi */}
+        <View style={s.grid}>
+          <TouchableOpacity style={s.card} onPress={() => router.push("/diabetes")}>
+            <LinearGradient colors={["#e0f0ff", "#cce5ff"]} style={s.cardGradient}>
+              <MaterialIcons name="monitor-heart" size={30} color="#007bff" />
+              <Text style={s.cardText}>Diagnosa</Text>
+            </LinearGradient>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={s.card} onPress={() => router.push("/riwayat")}>
+            <LinearGradient colors={["#e7f6ff", "#d8edff"]} style={s.cardGradient}>
+              <FontAwesome5 name="history" size={26} color="#007bff" />
+              <Text style={s.cardText}>Riwayat</Text>
+            </LinearGradient>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={s.card} onPress={() => router.push("/tips")}>
+            <LinearGradient colors={["#eaf8f0", "#daf3e2"]} style={s.cardGradient}>
+              <MaterialIcons name="health-and-safety" size={28} color="#2eb872" />
+              <Text style={[s.cardText, { color: "#2eb872" }]}>Tips</Text>
+            </LinearGradient>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={s.card} onPress={() => router.push("/profil")}>
+            <LinearGradient colors={["#f5e8ff", "#eddcff"]} style={s.cardGradient}>
+              <Entypo name="user" size={28} color="#8e44ad" />
+              <Text style={[s.cardText, { color: "#8e44ad" }]}>Profil</Text>
+            </LinearGradient>
+          </TouchableOpacity>
+        </View>
+
+        {/* Form Diagnosa Cepat */}
+        <View style={s.formBox}>
+          <Text style={s.subtitle}>Diagnosa Cepat</Text>
+          <TextInput placeholder="Nama lengkap" value={nama} onChangeText={setNama} style={s.input} />
+          <TextInput
+            placeholder="Usia (tahun)"
+            value={usia}
+            onChangeText={setUsia}
+            keyboardType="numeric"
+            style={s.input}
+          />
+
+          <View style={s.row}>
+            {["Laki-laki", "Perempuan"].map((g) => (
+              <TouchableOpacity
+                key={g}
+                onPress={() => setGender(g)}
+                style={[s.gender, gender === g && s.active]}
+              >
+                <Text style={gender === g ? s.activeText : s.text}>{g}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          <TouchableOpacity onPress={submit} style={s.btn}>
+            <LinearGradient colors={["#007bff", "#4da6ff"]} style={s.btnGradient}>
+              <Text style={s.btnText}>Mulai Diagnosa</Text>
+            </LinearGradient>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+    </LinearGradient>
   );
 }
 
-const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+const s = StyleSheet.create({
+  container: {
+    flexGrow: 1,
+    padding: 20,
+    alignItems: "center",
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  logo: { width: 100, height: 100, marginVertical: 10 },
+  title: { fontSize: 24, fontWeight: "700", color: "#007bff", marginTop: 5 },
+  desc: {
+    textAlign: "center",
+    color: "#555",
+    fontSize: 14,
+    marginBottom: 25,
+    paddingHorizontal: 10,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  grid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    width: "100%",
   },
+  card: {
+    width: "47%",
+    borderRadius: 16,
+    marginBottom: 15,
+    elevation: 5,
+    shadowColor: "#000",
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
+  cardGradient: {
+    borderRadius: 16,
+    paddingVertical: 20,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  cardText: { marginTop: 8, fontWeight: "700", color: "#007bff", fontSize: 14 },
+  formBox: {
+    backgroundColor: "#fff",
+    width: "100%",
+    borderRadius: 18,
+    padding: 20,
+    shadowColor: "#000",
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    elevation: 3,
+    marginTop: 10,
+    marginBottom: 20,
+  },
+  subtitle: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: "#007bff",
+    marginBottom: 15,
+    textAlign: "center",
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: "#ddd",
+    borderRadius: 10,
+    padding: 12,
+    width: "100%",
+    marginBottom: 10,
+    backgroundColor: "#f9f9f9",
+  },
+  row: { flexDirection: "row", justifyContent: "space-around", marginBottom: 15, width: "100%" },
+  gender: {
+    borderWidth: 1,
+    borderColor: "#ccc",
+    borderRadius: 10,
+    padding: 12,
+    width: "45%",
+    alignItems: "center",
+    backgroundColor: "#fff",
+  },
+  active: { backgroundColor: "#007bff", borderColor: "#007bff" },
+  text: { color: "#333" },
+  activeText: { color: "#fff", fontWeight: "700" },
+  btn: { borderRadius: 10, width: "100%", marginTop: 10 },
+  btnGradient: {
+    borderRadius: 10,
+    paddingVertical: 15,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  btnText: { color: "#fff", fontWeight: "700", textAlign: "center" },
 });
